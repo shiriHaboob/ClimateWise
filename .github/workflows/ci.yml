@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Collect the exact source revision for A
@@ -37,7 +37,7 @@ jobs:
           mkdir handoff
           git archive --format=zip --output=handoff/source.zip HEAD -- . ':(exclude).github'
           git rev-parse HEAD > handoff/REVISION.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: climatewise-source-${{ github.sha }}
           path: handoff/
