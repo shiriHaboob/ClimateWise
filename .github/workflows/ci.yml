@@ -1,0 +1,44 @@
+name: ClimateWise checks
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: cw-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: ClimateWise pre-merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inspect the combined tree and workspace test declaration
+        run: python3 -B -m checks.repository
+  delivery:
+    name: Prepare delivery source
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Collect the exact source revision for A
+        run: |
+          mkdir handoff
+          git archive --format=zip --output=handoff/source.zip HEAD -- . ':(exclude).github'
+          git rev-parse HEAD > handoff/REVISION.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: climatewise-source-${{ github.sha }}
+          path: handoff/
+          retention-days: 5

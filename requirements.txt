@@ -1,0 +1,2 @@
+# The artificial contract example uses the Python standard library.
+# Record and pin the actual course runtime and library versions before release.

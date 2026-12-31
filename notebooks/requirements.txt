@@ -1,0 +1,2 @@
+# Interactive controls only. Check the installed course runtime before adding packages.
+ipywidgets>=8,<9
